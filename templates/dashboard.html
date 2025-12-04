@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Dashboard - Amazon Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-gradient-to-br from-green-50 to-emerald-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="/" class="inline-flex items-center text-green-600 hover:text-green-800 mb-4">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Home
+            </a>
+            <h1 class="text-4xl font-bold text-gray-800">Sales Dashboard</h1>
+            <p class="text-gray-600 mt-2">Revenue and traffic analytics</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Total Revenue</p>
+                        <p id="totalRevenue" class="text-3xl font-bold text-gray-800 mt-2">₹0</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Total Traffic</p>
+                        <p id="totalTraffic" class="text-3xl font-bold text-gray-800 mt-2">0</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Top Selling Month</p>
+                        <p id="topMonth" class="text-2xl font-bold text-gray-800 mt-2">-</p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <!-- Total Revenue Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Total Revenue</h2>
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <!-- Monthly Sales Traffic Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Monthly Sales Traffic</h2>
+                <canvas id="trafficChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Additional Insights -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Additional Insights</h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-gray-600 text-sm font-medium">Average Daily Revenue</p>
+                    <p id="avgDailyRevenue" class="text-2xl font-bold text-gray-800 mt-2">₹0</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-gray-600 text-sm font-medium">Average Daily Traffic</p>
+                    <p id="avgDailyTraffic" class="text-2xl font-bold text-gray-800 mt-2">0</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-gray-600 text-sm font-medium">Highest Revenue Day</p>
+                    <p id="highestRevenueDay" class="text-xl font-bold text-gray-800 mt-2">-</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-gray-600 text-sm font-medium">Highest Traffic Day</p>
+                    <p id="highestTrafficDay" class="text-xl font-bold text-gray-800 mt-2">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fetch sales data from API
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/sales-data');
+                const salesData = await response.json();
+                
+                if (!salesData || salesData.length === 0) {
+                    document.body.innerHTML += '<div class="container mx-auto px-4 py-8"><div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded">No sales data available. Please ensure sales_traffic.csv is loaded.</div></div>';
+                    return;
+                }
+
+                processSalesData(salesData);
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                document.body.innerHTML += '<div class="container mx-auto px-4 py-8"><div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">Error loading sales data: ' + error.message + '</div></div>';
+            }
+        }
+
+        function processSalesData(data) {
+            // Calculate totals
+            const totalRevenue = data.reduce((sum, item) => sum + (item.revenue || 0), 0);
+            const totalTraffic = data.reduce((sum, item) => sum + (item.traffic || 0), 0);
+            
+            // Update stats
+            document.getElementById('totalRevenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN');
+            document.getElementById('totalTraffic').textContent = totalTraffic.toLocaleString('en-IN');
+            
+            // Group by month
+            const monthlyData = {};
+            data.forEach(item => {
+                if (item.date) {
+                    const date = new Date(item.date);
+                    const monthKey = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+                    if (!monthlyData[monthKey]) {
+                        monthlyData[monthKey] = { revenue: 0, traffic: 0 };
+                    }
+                    monthlyData[monthKey].revenue += item.revenue || 0;
+                    monthlyData[monthKey].traffic += item.traffic || 0;
+                }
+            });
+            
+            // Find top selling month
+            let topMonth = '-';
+            let topRevenue = 0;
+            Object.keys(monthlyData).forEach(month => {
+                if (monthlyData[month].revenue > topRevenue) {
+                    topRevenue = monthlyData[month].revenue;
+                    topMonth = month;
+                }
+            });
+            document.getElementById('topMonth').textContent = topMonth;
+            
+            // Calculate averages
+            const days = data.length;
+            const avgDailyRevenue = days > 0 ? totalRevenue / days : 0;
+            const avgDailyTraffic = days > 0 ? totalTraffic / days : 0;
+            document.getElementById('avgDailyRevenue').textContent = '₹' + avgDailyRevenue.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            document.getElementById('avgDailyTraffic').textContent = Math.round(avgDailyTraffic).toLocaleString('en-IN');
+            
+            // Find highest revenue and traffic days
+            let highestRevenue = 0;
+            let highestRevenueDate = '-';
+            let highestTraffic = 0;
+            let highestTrafficDate = '-';
+            
+            data.forEach(item => {
+                if (item.revenue > highestRevenue) {
+                    highestRevenue = item.revenue;
+                    highestRevenueDate = item.date || '-';
+                }
+                if (item.traffic > highestTraffic) {
+                    highestTraffic = item.traffic;
+                    highestTrafficDate = item.date || '-';
+                }
+            });
+            
+            document.getElementById('highestRevenueDay').textContent = highestRevenueDate + ' (₹' + highestRevenue.toLocaleString('en-IN') + ')';
+            document.getElementById('highestTrafficDay').textContent = highestTrafficDate + ' (' + highestTraffic.toLocaleString('en-IN') + ')';
+            
+            // Prepare chart data - sort months chronologically
+            const months = Object.keys(monthlyData).sort((a, b) => {
+                // Convert month strings like "Jan 2024" to dates for proper sorting
+                const dateA = new Date(a);
+                const dateB = new Date(b);
+                return dateA - dateB;
+            });
+            const revenueData = months.map(m => monthlyData[m].revenue);
+            const trafficData = months.map(m => monthlyData[m].traffic);
+            
+            // Create Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: revenueData,
+                        backgroundColor: 'rgba(34, 197, 94, 0.6)',
+                        borderColor: 'rgba(34, 197, 94, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString('en-IN');
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+            
+            // Create Traffic Chart
+            const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+            new Chart(trafficCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Traffic',
+                        data: trafficData,
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('en-IN');
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load data when page loads
+        loadDashboardData();
+    </script>
+</body>
+</html>
+
